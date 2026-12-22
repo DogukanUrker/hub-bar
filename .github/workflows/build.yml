@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v5
+      - run: apt-get update -qq && apt-get install -y -qq python3
+      - run: ./tests/run.sh
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: system_profiler SPDisplaysDataType; sw_vers
+      - run: ./tests/screenshots.sh shots
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots
+          path: shots
